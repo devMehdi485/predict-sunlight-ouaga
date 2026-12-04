@@ -1,0 +1,101 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlist{nosep,leftmargin=*}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+\begin{center}
+{\Large\bfseries Note de cadrage -- Prévoir l'ensoleillement du lendemain à Ouagadougou}\\[3pt]
+IIAA752 -- Projet IA, sujet 4\\[2pt]
+\textbf{Équipe :} TIDJANI Mehdi, NIKIEMA Sirice, SEDGA Saadia
+\end{center}
+
+\textbf{Contexte et utilisateur.} Le gestionnaire d'un mini-réseau solaire avec batteries règle chaque soir le
+niveau de charge autorisé. S'il sait que demain sera voilé, il limite ce soir les usages flexibles pour préserver la
+batterie ; si demain est clair, il les autorise.
+
+\textbf{Problématique.}
+\begin{itemize}
+  \item \textbf{Entrée :} les 30 derniers jours observés jusqu'au jour J (irradiation \texttt{ALLSKY\_SFC\_SW\_DWN},
+\texttt{T2M}, \texttt{RH2M}, \texttt{WS2M}, \texttt{PRECTOTCORR}).
+  \item \textbf{Sortie :} irradiation quotidienne de J+1, en kWh/m\textsuperscript{2}/jour.
+  \item \textbf{Tâche :} régression sur série temporelle, horizon d'un jour.
+\end{itemize}
+
+\textbf{Données.} NASA POWER (licence CC BY 4.0), point 12,37\,N / $-1{,}52$, de 1981 à 2025, un point par jour
+(16\,436 jours). L'irradiation est absente de 1981 à 1983 (codes $-999$). Ce sont des estimations satellite et de
+réanalyse sur une maille d'environ 50\,km, pas des mesures au sol.
+
+\textbf{Métriques.}
+\begin{itemize}
+  \item \textbf{MAE}, métrique principale : lisible en kWh/m\textsuperscript{2}/jour et proportionnelle à
+l'énergie mal anticipée.
+  \item \textbf{RMSE} : pénalise les grosses erreurs, les plus coûteuses pour la batterie.
+  \item En complément : le gain relatif sur la persistance et l'erreur par saison (sèche, transition, pluvieuse).
+\end{itemize}
+L'erreur la plus coûteuse est la \textbf{surestimation} d'un jour sombre : on autorise trop de consommation et la
+batterie descend sous la réserve.
+
+\textbf{Critère de succès et baselines.} Le modèle doit battre la persistance (demain = aujourd'hui) \textbf{et} la
+climatologie (moyenne du même jour de l'année sur l'entraînement). Il doit les battre en MAE et en RMSE, sur la
+validation puis sur le test, et dans chaque saison. L'objectif chiffré est un gain de MAE d'au moins 10\,\% sur la
+persistance.
+
+\textbf{Protocole.} Découpage chronologique 70/15/15, figé dans \texttt{data/split.csv} : entraînement 1984--2013,
+validation 2013--2019, test 2019--2025. Un découpage aléatoire mettrait des jours voisins, très corrélés, des deux
+côtés et gonflerait les scores.
+\begin{itemize}
+  \item Tous les réglages se font sur la validation.
+  \item Les statistiques apprises (standardisation, climatologie) viennent de l'entraînement seul.
+  \item Un test automatique vérifie l'absence de fuite.
+  \item Le test n'est évalué qu'une fois, et chaque consultation est journalisée.
+  \item Graine aléatoire fixée à 42 ; versions des bibliothèques dans \texttt{requirements.txt}.
+\end{itemize}
+
+\textbf{Modèles prévus.}
+\begin{itemize}
+  \item Un modèle linéaire (Ridge) sur des variables construites : retards, moyennes glissantes, jour de l'année en
+sinus et cosinus, climatologie.
+  \item Un gradient boosting (XGBoost), réglé par une recherche aléatoire de 40 configurations.
+\end{itemize}
+
+\textbf{Risques et parades.}
+\begin{itemize}
+  \item Fuite temporelle : découpage chronologique et test de corruption du futur.
+  \item Données de maille et non au sol : limite déclarée, et validation sur pyranomètre en perspective.
+  \item Deux régimes climatiques : erreur rapportée par saison.
+  \item Latence de NASA POWER (2 à 7 jours) : scénario rétrospectif déclaré.
+  \item Test regardé trop souvent : journal des consultations.
+\end{itemize}
+
+\textbf{Hors périmètre.} Production photovoltaïque réelle, prévision intrajournalière, prévisions météo numériques,
+autres sites.
+
+\textbf{Planning.}
+\begin{center}
+\small
+\begin{tabular}{ll}
+\toprule
+Séance & Jalon\\
+\midrule
+S1 & Note de cadrage, dépôt Git\\
+S2 & Données chargées, analyse exploratoire, découpage figé\\
+S3 & Baselines (persistance, climatologie) dans le journal, schéma de la chaîne\\
+S4 & Ridge et XGBoost comparés, dix erreurs analysées, prototype Streamlit\\
+S5 & Code gelé, test évalué une seule fois, test du clone\\
+S6 & Soutenance\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Répartition.} TIDJANI Mehdi, NIKIEMA Sirice, SEDGA Saadia. Chaque membre est responsable de la compréhension
+technique de l'ensemble du projet.
+\end{document}

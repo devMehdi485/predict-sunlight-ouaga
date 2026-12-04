@@ -1,0 +1,71 @@
+date,auteur,commit,etape,modele,configuration,mae_validation,rmse_validation,observation
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,baseline,Persistance,demain = aujourd'hui,0.8534,1.2774,référence minimale ; erreur = amplitude des changements jour à jour
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,baseline,Climatologie,moyenne par mois,0.7244,0.9964,variante de sensibilité
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,baseline,Climatologie,moyenne par jour ±0 j,0.7332,1.0099,référence retenue (définition du sujet)
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,baseline,Climatologie,moyenne par jour ±3 j,0.7246,0.9975,variante de sensibilité
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,baseline,Climatologie,moyenne par jour ±7 j,0.7234,0.9966,variante de sensibilité
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,baseline,Climatologie,moyenne par jour ±15 j,0.7233,0.9964,variante de sensibilité
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,baseline,Climatologie,moyenne par jour ±30 j,0.7259,0.9989,variante de sensibilité
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,ablation,Ridge,alpha=1 ; familles cumulées jusqu'à « retards irradiation » (5 var.),0.722,0.9944,ablation cumulative
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,ablation,Ridge,alpha=1 ; familles cumulées jusqu'à « moyennes mobiles irradiation » (9 var.),0.7175,0.9861,ablation cumulative
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,ablation,Ridge,alpha=1 ; familles cumulées jusqu'à « météo du jour J » (17 var.),0.7096,0.9773,ablation cumulative
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,ablation,Ridge,alpha=1 ; familles cumulées jusqu'à « calendrier cyclique » (19 var.),0.7061,0.9765,ablation cumulative
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,ablation,Ridge,alpha=1 ; familles cumulées jusqu'à « climatologie » (21 var.),0.7065,0.9732,ablation cumulative
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,ablation,Ridge,alpha=1 ; sans « retards irradiation »,0.7078,0.974,ΔMAE vs complet = +0.0013
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,ablation,Ridge,alpha=1 ; sans « moyennes mobiles irradiation »,0.7044,0.9741,ΔMAE vs complet = -0.0021
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,ablation,Ridge,alpha=1 ; sans « météo du jour J »,0.7161,0.9787,ΔMAE vs complet = +0.0096
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,ablation,Ridge,alpha=1 ; sans « calendrier cyclique »,0.7083,0.9733,ΔMAE vs complet = +0.0018
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,ablation,Ridge,alpha=1 ; sans « climatologie »,0.7061,0.9765,ΔMAE vs complet = -0.0003
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,modele,Régression linéaire (MCO),21 variables standardisées,0.7064,0.9731,
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,modele,Ridge,alpha=0.001 (meilleur de 25 valeurs entre 1e-3 et 1e3),0.7064,0.9731,gain négligeable sur MCO (-0.00000) : colinéarité peu pénalisante
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,modele,Forêt aléatoire,300 arbres ; min_samples_leaf=5 ; max_features=0.5,0.6741,0.9435,MAE entraînement = 0.401 ; 9 s
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,modele,Forêt aléatoire,300 arbres ; min_samples_leaf=20 ; max_features=0.5,0.67,0.9442,MAE entraînement = 0.555 ; 9 s
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,modele,Forêt aléatoire,300 arbres ; min_samples_leaf=50 ; max_features=0.5,0.6711,0.9465,MAE entraînement = 0.604 ; 8 s
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=200 max_depth=5 learning_rate=0.05 subsample=0.8 colsample_bytree=0.7 reg_lambda=30.0,0.6717,0.946,config 0 ; MAE entraînement = 0.556
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=200 max_depth=5 learning_rate=0.01 subsample=0.6 colsample_bytree=0.9 reg_lambda=30.0,0.6807,0.9543,config 1 ; MAE entraînement = 0.624
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=700 max_depth=5 learning_rate=0.05 subsample=1.0 colsample_bytree=0.9 reg_lambda=0.1,0.6965,0.9718,config 2 ; MAE entraînement = 0.380
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=1000 max_depth=4 learning_rate=0.05 subsample=0.8 colsample_bytree=0.5 reg_lambda=30.0,0.681,0.963,config 3 ; MAE entraînement = 0.484
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=1000 max_depth=5 learning_rate=0.03 subsample=1.0 colsample_bytree=0.9 reg_lambda=5.0,0.6826,0.962,config 4 ; MAE entraînement = 0.424
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=400 max_depth=3 learning_rate=0.01 subsample=0.8 colsample_bytree=1.0 reg_lambda=0.1,0.6821,0.9555,config 5 ; MAE entraînement = 0.629
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=1000 max_depth=6 learning_rate=0.03 subsample=0.8 colsample_bytree=0.5 reg_lambda=10.0,0.6812,0.9616,config 6 ; MAE entraînement = 0.351
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=700 max_depth=3 learning_rate=0.01 subsample=1.0 colsample_bytree=0.7 reg_lambda=30.0,0.6756,0.9504,config 7 ; MAE entraînement = 0.621
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=700 max_depth=5 learning_rate=0.1 subsample=0.6 colsample_bytree=0.7 reg_lambda=5.0,0.7055,0.9921,config 8 ; MAE entraînement = 0.284
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=400 max_depth=2 learning_rate=0.05 subsample=0.6 colsample_bytree=0.9 reg_lambda=10.0,0.6802,0.9518,config 9 ; MAE entraînement = 0.618
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=1000 max_depth=5 learning_rate=0.03 subsample=1.0 colsample_bytree=0.7 reg_lambda=1.0,0.6845,0.9617,config 10 ; MAE entraînement = 0.413
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=1000 max_depth=3 learning_rate=0.01 subsample=0.8 colsample_bytree=1.0 reg_lambda=0.1,0.6772,0.9514,config 11 ; MAE entraînement = 0.605
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=400 max_depth=2 learning_rate=0.05 subsample=0.8 colsample_bytree=0.7 reg_lambda=1.0,0.6816,0.9549,config 12 ; MAE entraînement = 0.618
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=700 max_depth=5 learning_rate=0.1 subsample=0.8 colsample_bytree=0.5 reg_lambda=30.0,0.696,0.9744,config 13 ; MAE entraînement = 0.348
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=700 max_depth=5 learning_rate=0.01 subsample=0.6 colsample_bytree=1.0 reg_lambda=30.0,0.6708,0.9473,config 14 ; MAE entraînement = 0.572
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=400 max_depth=6 learning_rate=0.1 subsample=0.8 colsample_bytree=1.0 reg_lambda=1.0,0.7029,0.9805,config 15 ; MAE entraînement = 0.235
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=200 max_depth=5 learning_rate=0.05 subsample=0.6 colsample_bytree=1.0 reg_lambda=0.1,0.6804,0.9533,config 16 ; MAE entraînement = 0.528
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=1000 max_depth=2 learning_rate=0.1 subsample=1.0 colsample_bytree=1.0 reg_lambda=10.0,0.6801,0.9575,config 17 ; MAE entraînement = 0.572
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=400 max_depth=5 learning_rate=0.03 subsample=1.0 colsample_bytree=0.9 reg_lambda=5.0,0.6752,0.9507,config 18 ; MAE entraînement = 0.522
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=700 max_depth=4 learning_rate=0.01 subsample=0.6 colsample_bytree=0.5 reg_lambda=0.1,0.6737,0.9456,config 19 ; MAE entraînement = 0.595
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=400 max_depth=5 learning_rate=0.05 subsample=0.8 colsample_bytree=1.0 reg_lambda=5.0,0.6821,0.9599,config 20 ; MAE entraînement = 0.460
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=200 max_depth=5 learning_rate=0.05 subsample=0.8 colsample_bytree=0.9 reg_lambda=5.0,0.674,0.9512,config 21 ; MAE entraînement = 0.533
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=200 max_depth=4 learning_rate=0.1 subsample=0.6 colsample_bytree=0.9 reg_lambda=0.1,0.691,0.9654,config 22 ; MAE entraînement = 0.529
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=400 max_depth=4 learning_rate=0.1 subsample=0.6 colsample_bytree=0.7 reg_lambda=5.0,0.6903,0.9726,config 23 ; MAE entraînement = 0.477
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=1000 max_depth=6 learning_rate=0.01 subsample=0.6 colsample_bytree=1.0 reg_lambda=0.1,0.678,0.9504,config 24 ; MAE entraînement = 0.470
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=1000 max_depth=3 learning_rate=0.1 subsample=0.6 colsample_bytree=0.7 reg_lambda=10.0,0.6961,0.9727,config 25 ; MAE entraînement = 0.482
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=200 max_depth=4 learning_rate=0.05 subsample=1.0 colsample_bytree=1.0 reg_lambda=10.0,0.6763,0.9531,config 26 ; MAE entraînement = 0.580
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=400 max_depth=4 learning_rate=0.03 subsample=1.0 colsample_bytree=0.7 reg_lambda=0.1,0.6747,0.9482,config 27 ; MAE entraînement = 0.567
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=400 max_depth=2 learning_rate=0.01 subsample=0.6 colsample_bytree=1.0 reg_lambda=10.0,0.6932,0.9642,config 28 ; MAE entraînement = 0.648
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=700 max_depth=4 learning_rate=0.05 subsample=0.6 colsample_bytree=1.0 reg_lambda=5.0,0.6874,0.9679,config 29 ; MAE entraînement = 0.478
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=1000 max_depth=2 learning_rate=0.03 subsample=1.0 colsample_bytree=0.7 reg_lambda=5.0,0.6784,0.9521,config 30 ; MAE entraînement = 0.610
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=200 max_depth=3 learning_rate=0.01 subsample=0.6 colsample_bytree=0.9 reg_lambda=10.0,0.6897,0.9617,config 31 ; MAE entraînement = 0.647
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=700 max_depth=3 learning_rate=0.1 subsample=0.6 colsample_bytree=0.7 reg_lambda=0.1,0.6974,0.9779,config 32 ; MAE entraînement = 0.501
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=400 max_depth=6 learning_rate=0.03 subsample=1.0 colsample_bytree=0.7 reg_lambda=10.0,0.6761,0.9522,config 33 ; MAE entraînement = 0.479
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=400 max_depth=3 learning_rate=0.1 subsample=1.0 colsample_bytree=0.7 reg_lambda=10.0,0.6814,0.9576,config 34 ; MAE entraînement = 0.555
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=400 max_depth=5 learning_rate=0.1 subsample=0.8 colsample_bytree=0.9 reg_lambda=1.0,0.7028,0.9852,config 35 ; MAE entraînement = 0.349
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=200 max_depth=2 learning_rate=0.03 subsample=1.0 colsample_bytree=0.5 reg_lambda=5.0,0.6882,0.96,config 36 ; MAE entraînement = 0.642
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=700 max_depth=3 learning_rate=0.05 subsample=0.6 colsample_bytree=1.0 reg_lambda=5.0,0.6807,0.9564,config 37 ; MAE entraînement = 0.552
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=700 max_depth=2 learning_rate=0.03 subsample=1.0 colsample_bytree=0.5 reg_lambda=10.0,0.6774,0.9509,config 38 ; MAE entraînement = 0.620
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,recherche,XGBoost,n_estimators=400 max_depth=5 learning_rate=0.05 subsample=0.8 colsample_bytree=0.7 reg_lambda=10.0,0.675,0.9525,config 39 ; MAE entraînement = 0.480
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,stabilite,XGBoost,config 14 ; validation croisée temporelle 4 plis (entraînement),0.6327,nan,écart-type entre plis = 0.025
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,stabilite,XGBoost,config 0 ; validation croisée temporelle 4 plis (entraînement),0.6364,nan,écart-type entre plis = 0.025
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,stabilite,XGBoost,config 19 ; validation croisée temporelle 4 plis (entraînement),0.6385,nan,écart-type entre plis = 0.022
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,stabilite,XGBoost,config 21 ; validation croisée temporelle 4 plis (entraînement),0.64,nan,écart-type entre plis = 0.024
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,stabilite,XGBoost,config 27 ; validation croisée temporelle 4 plis (entraînement),0.6447,nan,écart-type entre plis = 0.024
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,comparaison,Ridge,alpha = 0.001,0.7064,0.9731,non retenu ; gain MAE vs persistance = 17.2 %
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,comparaison,Forêt aléatoire,"300 arbres, min_samples_leaf = 20, max_features = 0.5",0.67,0.9442,contrôle exploratoire (hors sélection) ; gain MAE vs persistance = 21.5 %
+2026-12-04 22:47,TIDJANI Mehdi Mastour Djide,hors-git,comparaison,XGBoost,n_estimators=700 max_depth=5 learning_rate=0.01 subsample=0.6 colsample_bytree=1.0 reg_lambda=30.0,0.6708,0.9473,RETENU pour le prototype ; gain MAE vs persistance = 21.4 %

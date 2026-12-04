@@ -1,2 +1,3 @@
 date,auteur,commit,outil,modele,mae_validation,mae_test,note
 2025-11-05,equipe,avant-git,notebook 03_1_corrige,XGBoost,0.6708,0.6349,"test consulté plusieurs fois pendant le développement du notebook (nombre exact non tracé) ; déclaré dans le rapport"
+2026-12-04 22:52,TIDJANI Mehdi Mastour Djide,43967dd+modifs,src.evaluate,XGBoost,0.6708,0.6357,évaluation finale du pipeline scripté (modèles figés)

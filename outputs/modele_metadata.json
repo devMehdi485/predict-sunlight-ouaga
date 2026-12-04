@@ -1,6 +1,6 @@
 {
-  "modele": "Forêt aléatoire",
-  "configuration": "300 arbres, min_samples_leaf = 20, max_features = 0.5",
+  "modele": "XGBoost",
+  "configuration": "n_estimators=700 max_depth=5 learning_rate=0.01 subsample=0.6 colsample_bytree=1.0 reg_lambda=30.0",
   "features": [
     "irr_lag0",
     "irr_lag1",
@@ -72,24 +72,24 @@
   },
   "interval_level": 0.8,
   "interval_residual_quantiles": {
-    "pluvieuse": [
-      -1.865839040109097,
-      1.0567636936201568
-    ],
     "transition": [
-      -0.92313497796465,
-      0.756143245907086
+      -0.9161910679626465,
+      0.779360810852051
     ],
     "sèche": [
-      -0.8565177837964913,
-      0.6200489207920543
+      -0.8843785182189942,
+      0.5938728213500976
+    ],
+    "pluvieuse": [
+      -1.8278425543975831,
+      1.0876177946472172
     ]
   },
   "validation_metrics": {
-    "MAE": 0.6700286930820932,
-    "RMSE": 0.9441528584087354,
-    "R2": 0.17444955360718706,
-    "biais": -0.06169789448863313
+    "MAE": 0.6707836349490626,
+    "RMSE": 0.9472500317233329,
+    "R2": 0.16902444359969115,
+    "biais": -0.06425854282437277
   },
   "training_target_start": "1986-01-02",
   "training_target_end": "2013-06-04",
@@ -104,6 +104,6 @@
     "joblib": "1.6.0"
   },
   "seed": 42,
-  "generated_at": "2026-12-04T22:43:55+00:00",
+  "generated_at": "2026-12-04T22:52:27+00:00",
   "scenario": "Rétrospectif : observations journalières complètes disponibles jusqu'à J"
 }

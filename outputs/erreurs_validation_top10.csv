@@ -1,0 +1,11 @@
+date_cible,saison,observee,prevue,residu,persistance,climatologie,irr_J,RH2M_J,RH2M_J1,PRECTOTCORR_J,PRECTOTCORR_J1,WS2M_J,variation_J_J1,diagnostic
+2018-02-24,sèche,1.279,6.242,-4.963,6.522,6.34,6.522,46.6,73.44,0.0,1.19,1.55,-5.243,chute brutale non anticipée ; pluie le jour prévu ; humidité en forte hausse
+2016-09-13,pluvieuse,1.782,6.283,-4.5,7.136,5.915,7.136,74.89,83.36,0.69,3.69,0.59,-5.354,chute brutale non anticipée ; pluie le jour prévu
+2019-07-04,pluvieuse,1.505,5.995,-4.49,6.077,5.874,6.077,61.11,73.83,0.22,23.26,1.6,-4.572,chute brutale non anticipée ; pluie le jour prévu ; humidité en forte hausse
+2017-08-26,pluvieuse,1.296,5.786,-4.489,6.825,5.107,6.825,77.29,88.27,2.38,8.31,0.66,-5.528,chute brutale non anticipée ; pluie le jour prévu ; humidité en forte hausse
+2015-06-24,pluvieuse,1.511,5.919,-4.408,6.889,5.775,6.889,53.48,62.3,2.0,8.41,2.65,-5.378,chute brutale non anticipée ; pluie le jour prévu
+2013-06-27,pluvieuse,1.772,6.147,-4.375,4.289,6.067,4.289,66.88,77.19,4.41,11.02,1.25,-2.517,chute brutale non anticipée ; pluie le jour prévu ; humidité en forte hausse
+2017-05-11,transition,2.252,6.61,-4.358,7.047,6.362,7.047,40.19,38.82,0.02,0.02,2.95,-4.795,chute brutale non anticipée
+2016-06-09,pluvieuse,1.986,6.336,-4.35,6.976,6.365,6.976,44.58,47.58,0.0,1.09,2.52,-4.99,chute brutale non anticipée ; pluie le jour prévu
+2017-09-16,pluvieuse,1.179,5.497,-4.318,6.839,6.044,6.839,78.53,81.26,3.48,23.95,0.99,-5.66,chute brutale non anticipée ; pluie le jour prévu
+2016-05-20,transition,2.593,6.834,-4.241,7.227,6.351,7.227,49.89,51.54,0.27,2.0,2.2,-4.634,chute brutale non anticipée ; pluie le jour prévu

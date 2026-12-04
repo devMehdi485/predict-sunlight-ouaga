@@ -1,0 +1,10 @@
+,valeur
+modele,XGBoost
+MAE validation,0.6707836357422725
+Spearman |erreur| vs |I(J+1)-I(J)|,0.44103104824651634
+MAE quand |variation| dans le 1er quart,0.38837167777777776
+MAE quand |variation| dans le 4e quart,1.2048727827526131
+part de surestimations parmi les 5 % pires,98.26086956521739
+part des 5 % pires en saison pluvieuse ou transition,82.6086956521739
+MAE jours de pluie (J+1),0.925726655648038
+MAE jours sans pluie (J+1),0.5235260260302198

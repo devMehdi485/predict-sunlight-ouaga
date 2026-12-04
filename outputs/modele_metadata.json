@@ -1,0 +1,109 @@
+{
+  "modele": "Forêt aléatoire",
+  "configuration": "300 arbres, min_samples_leaf = 20, max_features = 0.5",
+  "features": [
+    "irr_lag0",
+    "irr_lag1",
+    "irr_lag2",
+    "irr_lag3",
+    "irr_lag7",
+    "irr_mean3",
+    "irr_mean7",
+    "irr_mean30",
+    "irr_std7",
+    "T2M_J",
+    "RH2M_J",
+    "WS2M_J",
+    "PRECTOTCORR_J",
+    "T2M_mean3",
+    "RH2M_mean3",
+    "PRECTOTCORR_sum3",
+    "PRECTOTCORR_sum7",
+    "doy_sin",
+    "doy_cos",
+    "clim_J1",
+    "anom_J"
+  ],
+  "lags": [
+    0,
+    1,
+    2,
+    3,
+    7
+  ],
+  "rolling_windows": [
+    3,
+    7,
+    30
+  ],
+  "input_columns": [
+    "DATE",
+    "ALLSKY_SFC_SW_DWN",
+    "T2M",
+    "RH2M",
+    "WS2M",
+    "PRECTOTCORR"
+  ],
+  "target": "ALLSKY_SFC_SW_DWN",
+  "target_unit": "kWh/m²/jour",
+  "horizon_days": 1,
+  "backend": "XGBoost 3.4.1",
+  "hyperparameters": {
+    "n_estimators": 700,
+    "max_depth": 5,
+    "learning_rate": 0.01,
+    "subsample": 0.6,
+    "colsample_bytree": 1.0,
+    "reg_lambda": 30.0
+  },
+  "month_season": {
+    "1": "sèche",
+    "2": "sèche",
+    "3": "sèche",
+    "4": "transition",
+    "5": "transition",
+    "6": "pluvieuse",
+    "7": "pluvieuse",
+    "8": "pluvieuse",
+    "9": "pluvieuse",
+    "10": "transition",
+    "11": "sèche",
+    "12": "sèche"
+  },
+  "interval_level": 0.8,
+  "interval_residual_quantiles": {
+    "pluvieuse": [
+      -1.865839040109097,
+      1.0567636936201568
+    ],
+    "transition": [
+      -0.92313497796465,
+      0.756143245907086
+    ],
+    "sèche": [
+      -0.8565177837964913,
+      0.6200489207920543
+    ]
+  },
+  "validation_metrics": {
+    "MAE": 0.6700286930820932,
+    "RMSE": 0.9441528584087354,
+    "R2": 0.17444955360718706,
+    "biais": -0.06169789448863313
+  },
+  "training_target_start": "1986-01-02",
+  "training_target_end": "2013-06-04",
+  "climatology_target_start": "1984-01-31",
+  "climatology_target_end": "2013-06-04",
+  "data_sha256": "4c22a29c61a073e95a41fe5a042811c9c25ad329a6d91748bb651ed6237d266b",
+  "versions": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "joblib": "1.6.0"
+  },
+  "seed": 42,
+  "generated_at": "2026-12-04T22:43:55+00:00",
+  "scenario": "Rétrospectif : observations journalières complètes disponibles jusqu'à J"
+}

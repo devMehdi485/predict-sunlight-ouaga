@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+models/*.joblib
+data/processed/
+.chart-data-*/
+.simple_light_build/
+archives/presentation_build/
+rendu/~$*
+~$*

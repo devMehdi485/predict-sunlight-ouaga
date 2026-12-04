@@ -1,0 +1,4 @@
+ensemble,n,part_pct,premier_J,dernier_J,premiere_cible,derniere_cible,cible_moyenne,cible_ecart_type
+train,10718,70.0,1984-01-30,2013-06-03,1984-01-31,2013-06-04,5.917,0.978
+validation,2297,15.0,2013-06-04,2019-09-17,2013-06-05,2019-09-18,5.81,1.039
+test,2296,15.0,2019-09-18,2025-12-30,2019-09-19,2025-12-31,5.813,0.991

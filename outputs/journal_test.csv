@@ -1,0 +1,2 @@
+date,auteur,commit,outil,modele,mae_validation,mae_test,note
+2025-11-05,equipe,avant-git,notebook 03_1_corrige,XGBoost,0.6708,0.6349,"test consulté plusieurs fois pendant le développement du notebook (nombre exact non tracé) ; déclaré dans le rapport"

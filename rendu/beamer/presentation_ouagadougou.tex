@@ -1,0 +1,302 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usetheme{Boadilla}
+\usecolortheme{default}
+\definecolor{navy}{HTML}{173044}
+\definecolor{teal}{HTML}{007F86}
+\definecolor{gold}{HTML}{B77720}
+\setbeamercolor{structure}{fg=teal}
+\setbeamercolor{title}{fg=navy}
+\setbeamercolor{frametitle}{fg=navy,bg=white}
+\setbeamercolor{normal text}{fg=navy,bg=white}
+\setbeamercolor{block title}{fg=white,bg=teal}
+\setbeamercolor{block body}{fg=navy,bg=teal!5}
+\setbeamercolor{alerted text}{fg=gold}
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{enumerate items}[default]
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{footline}{\hspace{0.4cm}\textcolor{teal}{\scriptsize Irradiation solaire à Ouagadougou}\hfill\textcolor{navy}{\scriptsize\insertframenumber/\inserttotalframenumber}\hspace{0.4cm}\vspace{0.25cm}}
+\setbeamersize{text margin left=0.7cm,text margin right=0.7cm}
+\newcommand{\unit}{\ensuremath{\mathrm{kWh}/\mathrm{m}^{2}/\mathrm{jour}}}
+\newcommand{\source}[1]{\par\vspace{0.15cm}{\tiny\color{gray}Source : #1}}
+\title{Prévoir l'irradiation solaire\\du lendemain à Ouagadougou}
+\subtitle{Régression sur série temporelle et aide à la gestion d'un mini-réseau}
+\author{Projet d'intelligence artificielle}
+\date{Rendu du 04 décembre}
+\begin{document}
+\begin{frame}[plain]
+\vspace{0.5cm}\titlepage
+\vspace{-0.7cm}
+\begin{center}\small Présentation \quad Approche \quad Résultats et limites \quad Perspectives\end{center}
+\end{frame}
+
+\section{Présentation}
+\begin{frame}{Le besoin : anticiper la recharge solaire}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\textbf{Utilisateur}\par\par\medskip
+Le gestionnaire d'un mini-réseau avec batteries règle les usages autorisés.
+\par\medskip
+\begin{itemize}\setlength\itemsep{0.4em}
+\item Une faible irradiation réduit la recharge.
+\item Certains usages peuvent attendre.
+\end{itemize}
+\column{0.46\textwidth}
+\begin{block}{La cible}
+Prévoir l'irradiation quotidienne de $J+1$ en \unit, à partir de l'historique disponible jusqu'à $J$.
+\end{block}
+\par\medskip
+\alert{L'expérience suppose les observations complètes de $J$ reçues.}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Les données NASA POWER}
+\begin{itemize}\setlength\itemsep{0.6em}
+\item Point de Ouagadougou : $12{,}37^\circ$ N, $-1{,}52^\circ$ E.
+\item \textbf{16\,436 journées} de 1981 à 2025.
+\item Irradiation, température, humidité, vent, précipitations.
+\item \textbf{1\,095 irradiations manquantes} en 1981--1983.
+\item Après nettoyage et construction des variables : \textbf{15\,311 situations de prévision}.
+\end{itemize}
+\par\medskip
+\alert{Ces données sont des estimations de maille, pas des mesures au sol.}
+\source{data/raw/data.csv et data/processed/solar\_daily\_clean.csv. NASA POWER, licence CC BY 4.0.}
+\end{frame}
+
+\section{Approche}
+\begin{frame}{Des variables construites uniquement jusqu'à $J$}
+\begin{columns}[T,onlytextwidth]
+\column{0.49\textwidth}
+\textbf{Historique solaire et météo}
+\begin{itemize}\setlength\itemsep{0.4em}
+\item Irradiation de $J$, $J-1$, $J-2$, $J-3$, $J-7$.
+\item Moyennes sur 3, 7 et 30 jours.
+\item Écart-type de l'irradiation sur 7 jours.
+\item Météo de $J$ et agrégats récents.
+\end{itemize}
+\column{0.46\textwidth}
+\textbf{Saisonnalité}
+\begin{itemize}\setlength\itemsep{0.4em}
+\item Calendrier cyclique de $J+1$.
+\item Climatologie de $J+1$.
+\item Anomalie de l'irradiation de $J$.
+\end{itemize}
+\par\medskip
+\textbf{21 variables au total.}
+\end{columns}
+\par\medskip
+Une moyenne sur $w$ jours se calcule sur $[J-w+1,J]$. La cible reste $y_{J+1}$.
+\source{src/features.py ; notebooks/03\_1\_corrige.ipynb.}
+\end{frame}
+
+\begin{frame}{Un découpage qui respecte le temps}
+\begin{center}
+\small
+\begin{tabular}{lrr}
+\toprule
+Ensemble & Dates de la cible & Effectif \\
+\midrule
+Bloc initial d'apprentissage & 31/01/1984--04/06/2013 & 10\,718 \\
+\quad Ajustement effectif & 02/01/1986--04/06/2013 & 10\,016 \\
+Validation & 05/06/2013--18/09/2019 & 2\,297 \\
+Test & 19/09/2019--31/12/2025 & 2\,296 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\par\medskip
+\begin{itemize}\setlength\itemsep{0.4em}
+\item Les \textbf{702 situations initiales} alimentent l'historique climatologique.
+\item La validation sert au choix des hyperparamètres.
+\item Tous les modèles utilisent les \textbf{mêmes jours de test valides}.
+\end{itemize}
+\par\medskip
+\alert{Le test a été consulté pendant le développement : cette réutilisation limite la portée du bilan.}
+\end{frame}
+
+\begin{frame}{Les deux prévisions de référence}
+\textbf{Persistance : demain ressemble à aujourd'hui}
+\[
+\widehat y^{\mathrm{pers}}_{J+1}=y_J
+\]
+\par\medskip
+\textbf{Climatologie : moyenne historique du même jour du calendrier}
+\[
+\widehat y^{\mathrm{clim}}_{J+1}
+=\frac{1}{|\mathcal H_{d(J+1)}|}
+\sum_{t\in\mathcal H_{d(J+1)}} y_t
+\]
+\small
+$\mathcal H_d$ contient les dates historiques autorisées dont le mois et le jour valent $d$.
+\begin{itemize}
+\item Ajustement : années antérieures à l'année d'émission.
+\item Validation et test : historique du bloc initial d'apprentissage.
+\item 29 février : moyenne des climatologies du 28 février et du 1\textsuperscript{er} mars.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Ridge et XGBoost}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\textbf{Modèle linéaire}
+\[
+\widehat y_{J+1}=\beta_0+\boldsymbol\beta^\top\mathbf x_J
+\]
+Ridge pénalise les coefficients par $\alpha\|\boldsymbol\beta\|_2^2$.
+\par\medskip
+\begin{itemize}
+\item Standardisation des entrées.
+\item 25 valeurs de $\alpha$ testées.
+\item $\alpha=0{,}001$ retenu.
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{XGBoost}
+\par\medskip
+Une somme d'arbres apprend les relations non linéaires.
+\par\medskip
+\begin{itemize}
+\item 40 configurations testées.
+\item Choix selon la MAE de validation.
+\item 700 arbres, profondeur 5.
+\item Taux d'apprentissage : $0{,}01$.
+\end{itemize}
+\end{columns}
+\par\medskip
+\small La validation croisée temporelle des cinq configurations présélectionnées sert de diagnostic de stabilité.
+\end{frame}
+
+\section{Résultats et limites}
+\begin{frame}{Les critères d'évaluation}
+\[
+\mathrm{MAE}=\frac{1}{n}\sum_{i=1}^{n}|y_i-\widehat y_i|
+\qquad
+\mathrm{RMSE}=\sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\widehat y_i)^2}
+\]
+\begin{itemize}\setlength\itemsep{0.5em}
+\item Les deux métriques s'expriment en \unit.
+\item La MAE mesure l'écart absolu moyen.
+\item La RMSE donne davantage de poids aux grandes erreurs.
+\end{itemize}
+\par\medskip
+\[
+\mathrm{Gain}_{E}(\%)=100\,\frac{E_{\mathrm{persistance}}-E_{\text{modèle}}}{E_{\mathrm{persistance}}}
+\]
+Un gain positif indique une amélioration par rapport à la persistance.
+\end{frame}
+
+\begin{frame}{XGBoost obtient la plus faible erreur globale}
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Modèle & MAE & RMSE & Gain MAE \\
+\midrule
+Persistance & 0,811 & 1,211 & 0,0\,\% \\
+Climatologie & 0,709 & 0,973 & 12,6\,\% \\
+Régression ordinaire & 0,673 & 0,925 & 17,0\,\% \\
+Ridge & 0,673 & 0,925 & 17,0\,\% \\
+\textbf{XGBoost} & \textbf{0,635} & \textbf{0,903} & \textbf{21,7\,\%} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\small MAE et RMSE en \unit. Test commun de 2\,296 jours.
+\par\medskip
+\begin{itemize}\setlength\itemsep{0.4em}
+\item XGBoost bat les deux références sur les métriques globales.
+\item Ridge et régression ordinaire donnent des résultats presque identiques.
+\item Le $R^2$ de XGBoost vaut environ \textbf{0,170} : une grande part des variations quotidiennes reste inexpliquée.
+\end{itemize}
+\source{outputs/metriques\_test.csv.}
+\end{frame}
+
+\begin{frame}{Le gain se concentre en saison des pluies}
+\begin{center}\includegraphics[width=0.87\textwidth,height=4.55cm,keepaspectratio]{figures/saisons.pdf}\end{center}
+\vspace{-0.2cm}
+\small Gain de MAE : environ \textbf{31\,\% pendant les pluies}, presque nul en saison sèche.
+\source{Saisons apprises sur les pluies d'entraînement : sèche nov.--mars ; transition avr.--mai et oct. ; pluvieuse juin--sept. Prédictions du test.}
+\end{frame}
+
+\begin{frame}{Prévision et réalité : saison des pluies 2025}
+\begin{center}\includegraphics[width=\textwidth,height=4.9cm,keepaspectratio]{figures/prevision_2025.pdf}\end{center}
+\vspace{-0.2cm}
+\small Le modèle suit une partie de la tendance, mais surestime plusieurs journées à très faible irradiation.
+\source{outputs/predictions\_test.csv, du 01/06/2025 au 30/09/2025. Référence : estimations NASA POWER.}
+\end{frame}
+
+\begin{frame}[fragile]{Le prototype : une prédiction depuis un CSV}
+\textbf{Entrée : au moins 30 jours consécutifs et complets.}
+\par\medskip
+\begin{verbatim}
+python predire.py data/examples/derniers_jours.csv
+\end{verbatim}
+\begin{block}{Sortie de l'exemple historique}
+01/01/2026 : irradiation prévue de \textbf{5,587 \unit}.
+\end{block}
+\begin{itemize}\setlength\itemsep{0.4em}
+\item Le fichier \texttt{.joblib} contient le modèle et sa climatologie.
+\item Le notebook illustre une recommandation de charge.
+\item Cette recommandation dépend de paramètres de mini-réseau illustratifs.
+\end{itemize}
+\small La date prévue suit la dernière date du fichier, quelle que soit la date d'exécution.
+\end{frame}
+
+\begin{frame}{La disponibilité des données limite l'usage réel}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\textbf{Scénario évalué}
+\par\medskip
+Les observations journalières complètes de $J$ sont reçues, puis le modèle prédit $J+1$.
+\par\medskip
+\alert{Il s'agit d'une expérience rétrospective.}
+\column{0.48\textwidth}
+\textbf{Décision le soir de $J$}
+\par\medskip
+NASA POWER annonce une latence de :
+\begin{itemize}
+\item 2 à 3 jours pour la météo ;
+\item 5 à 7 jours pour le solaire.
+\end{itemize}
+Les observations de $J$ ne sont donc pas une entrée garantie ce soir-là.
+\end{columns}
+\par\medskip
+Autres limites : données de maille, test déjà consulté, bilan énergétique sans contraintes horaires.
+\source{NASA POWER, FAQ « Data » : \url{https://power.larc.nasa.gov/docs/faqs/data/}.}
+\end{frame}
+
+\section{Perspectives}
+\begin{frame}{Les perspectives}
+\begin{enumerate}\setlength\itemsep{0.65em}
+\item \textbf{Fixer l'heure de prévision et les données accessibles.}\\
+Intégrer la latence réelle, puis reconstruire les variables.
+\item \textbf{Réévaluer sur une nouvelle période indépendante.}\\
+Tester aussi l'apport de prévisions météo et de nébulosité.
+\item \textbf{Quantifier l'incertitude.}\\
+Ajouter des intervalles de prévision et étudier $J+2$ et $J+3$.
+\item \textbf{Adapter la décision au mini-réseau.}\\
+Calibrer la consigne avec la batterie, la demande et les contraintes horaires.
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Ce que l'étude établit}
+\begin{block}{Résultat principal}
+Sur le test historique, XGBoost réduit la MAE de \textbf{21,7\,\%} par rapport à la persistance.
+\end{block}
+\par\medskip
+\begin{itemize}\setlength\itemsep{0.65em}
+\item Le gain est surtout visible pendant la saison des pluies.
+\item Les chutes brutales d'irradiation restent difficiles à anticiper.
+\item Une utilisation le soir exige un protocole compatible avec les données réellement disponibles.
+\end{itemize}
+\vfill
+\begin{center}\textcolor{teal}{\large Questions et discussion}\end{center}
+\end{frame}
+\end{document}
+
+

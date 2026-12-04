@@ -1,0 +1,150 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+
+\title{Prévision de l'irradiation solaire du lendemain à Ouagadougou\\[2pt]
+\large IIAA752 -- Projet IA, sujet 4 -- Rapport}
+\author{TIDJANI Mehdi \and NIKIEMA Sirice \and SEDGA Saadia}
+\date{Décembre 2025}
+
+\begin{document}
+\maketitle
+
+\section{Besoin}
+Le gestionnaire d'un mini-réseau solaire avec batteries règle chaque soir le niveau de charge autorisé.
+Le système prévoit l'irradiation de J+1 (kWh/m\textsuperscript{2}/jour) à partir des 30 derniers jours observés
+(irradiation, température, humidité, vent, précipitations). L'erreur la plus coûteuse est la
+\textbf{surestimation} d'un jour sombre : trop de consommation est autorisée et la batterie descend sous la réserve.
+
+\section{Données et biais}
+\begin{itemize}
+  \item Source : NASA POWER, licence CC BY 4.0. Point 12,37\,N / $-1{,}52$. Données de 1981 à 2025, soit 16\,436 jours.
+  \item Irradiation issue de CERES SYN1deg ; météorologie issue de MERRA-2.
+  \item 1\,095 jours sans irradiation (1981--1983) ; aucun doublon ni valeur hors bornes.
+  \item \texttt{src/prepare\_data.py} reproduit le fichier nettoyé à l'octet près.
+  \item \textbf{Biais.} Ce sont des estimations sur une maille d'environ 50\,km, pas des mesures au sol. Le produit satellite a changé de source au fil du temps, ce qui peut créer des ruptures dans la série.
+  \item \textbf{Latence.} NASA POWER publie les données avec 2 à 7 jours de retard : l'expérience est rétrospective.
+\end{itemize}
+
+\section{Protocole}
+Le découpage est chronologique, 70/15/15, et figé dans \texttt{data/split.csv}.
+Aucune date cible n'appartient à deux ensembles.
+
+\begin{center}
+\begin{tabular}{lll r}
+\toprule
+Ensemble & Dates cibles & & Lignes\\
+\midrule
+Entraînement & 1984 -- 2013 & & 10\,718\\
+Validation & 2013 -- 2019 & & 2\,297\\
+Test & 2019 -- 2025 & & 2\,296\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La climatologie est calculée sans fuite : pour une année donnée, elle n'utilise que les années antérieures.
+Un test de corruption du futur vérifie que les variables ne dépendent que du passé.
+Toute la sélection se fait sur la validation ; la graine aléatoire est fixée à 42.
+
+\textbf{Déclaration.} Le test a été consulté plusieurs fois pendant le développement du notebook
+(voir \texttt{outputs/journal\_test.csv}). Les chiffres de test sont donc un bilan sur une période réutilisée,
+pas une mesure vierge.
+
+\section{Baselines et modèles}
+Scores sur la validation (MAE et RMSE en kWh/m\textsuperscript{2}/jour) :
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Modèle & MAE & RMSE & Gain MAE vs persistance\\
+\midrule
+Persistance & 0,853 & 1,277 & 0\,\%\\
+Climatologie (même jour) & 0,733 & 1,010 & 14,1\,\%\\
+Ridge ($\approx$ moindres carrés) & 0,706 & 0,973 & 17,2\,\%\\
+Forêt aléatoire (contrôle) & 0,670 & 0,944 & 21,5\,\%\\
+\textbf{XGBoost (retenu)} & \textbf{0,671} & 0,947 & 21,4\,\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Ce qui n'a rien apporté :}
+\begin{itemize}
+  \item le lissage de la climatologie ;
+  \item Ridge par rapport aux moindres carrés (gain inférieur à $10^{-4}$) ;
+  \item les configurations XGBoost profondes ou à fort taux d'apprentissage ;
+  \item la forêt aléatoire, à égalité avec XGBoost : le gain vient des arbres en général, pas spécifiquement du boosting.
+\end{itemize}
+Les 40 essais XGBoost et les ablations sont dans \texttt{experiments.csv}.
+
+\section{Résultats sur le test (19/09/2019 -- 31/12/2025, 2\,296 jours)}
+\begin{center}
+\begin{tabular}{lrrl}
+\toprule
+Modèle & MAE & RMSE & Gain MAE vs persistance [IC 95\,\%]\\
+\midrule
+Persistance & 0,811 & 1,211 & --\\
+Climatologie & 0,709 & 0,973 & 12,6\,\% [6,6 ; 18,0]\\
+Ridge & 0,673 & 0,925 & 17,0\,\% [13,0 ; 20,9]\\
+Forêt aléatoire & 0,636 & 0,905 & 21,6\,\% [18,5 ; 24,6]\\
+\textbf{XGBoost} & \textbf{0,636} & \textbf{0,904} & \textbf{21,6\,\% [18,3 ; 24,9]}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Les intervalles de confiance sont obtenus par bootstrap par blocs de 30 jours.
+MAE par saison, XGBoost contre persistance : pluvieuse 0,955 contre 1,382 ; transition 0,598 contre 0,739 ;
+sèche 0,413 contre 0,416. En saison sèche, la persistance est presque aussi bonne.
+L'écart entre XGBoost et la forêt aléatoire n'est pas significatif (IC $[-0{,}5 ; 0{,}7]$\,\%).
+
+\section{Analyse d'erreurs}
+\begin{center}
+\includegraphics[width=\linewidth]{figures/erreurs_top10.png}
+\end{center}
+Les dix plus grosses erreurs de la validation sont détaillées dans \texttt{outputs/erreurs\_validation\_top10.csv}.
+Ce sont surtout des \textbf{chutes brutales} d'irradiation entre J et J+1, que le modèle n'anticipe pas et donc
+\textbf{surestime}. Elles tombent principalement en saison des pluies ou en transition (lignes de grains,
+nébulosité convective). Rien dans les variables du jour J ne les annonce : seules des prévisions météo numériques
+ou des images satellite de nébulosité pourraient le faire.
+
+\section{Prototype}
+Lancement : \texttt{streamlit run app/app.py}. L'utilisateur dépose un CSV des 30 derniers jours et obtient :
+\begin{itemize}
+  \item la prévision de J+1 ;
+  \item un intervalle à 80\,\%, calibré sur les résidus de validation par saison ;
+  \item une consigne de charge illustrative.
+\end{itemize}
+Un second onglet trace la prévision contre la réalité. Exemple : pour le 01/01/2026, la prévision est
+5,595\,kWh/m\textsuperscript{2}/jour, avec un intervalle de 4,71 à 6,19.
+
+\section{Limites et conditions d'utilisation}
+Ne pas utiliser ce système :
+\begin{itemize}
+  \item pour remplacer une mesure au sol ;
+  \item quand les données du jour J ne sont pas encore disponibles (latence NASA POWER) ;
+  \item comme seule source de décision en saison des pluies, où les chutes brutales ne sont pas anticipées ;
+  \item sur un autre site sans réentraînement.
+\end{itemize}
+
+\section{Feuille de route}
+\begin{itemize}
+  \item Prévisions numériques du temps et nébulosité satellite.
+  \item Validation sur pyranomètre.
+  \item Horizons J+2 et J+3.
+  \item Traduction de l'erreur en énergie non servie.
+\end{itemize}
+
+\appendix
+\section{Annexes}
+\begin{itemize}
+  \item \textbf{Fiche de données} : section 2 et \texttt{data/README.md}.
+  \item \textbf{Fiche de modèle} : \texttt{outputs/modele\_metadata.json}.
+  \item \textbf{Répartition du travail} : TIDJANI Mehdi, NIKIEMA Sirice, SEDGA Saadia. Chaque membre maîtrise l'ensemble du projet.
+  \item \textbf{Outils d'IA utilisés} : un assistant d'IA conversationnel a servi pour la mise en scripts du pipeline, le prototype et la rédaction. Le code a été relu par l'équipe.
+\end{itemize}
+\end{document}

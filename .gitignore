@@ -9,3 +9,7 @@ data/processed/
 archives/presentation_build/
 rendu/~$*
 ~$*
+docs/*.aux
+docs/*.log
+docs/*.out
+docs/*.toc

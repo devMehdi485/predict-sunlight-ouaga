@@ -1,5 +1,7 @@
 # Rapport — Prévision de l'irradiation solaire du lendemain à Ouagadougou
 
+**Équipe :** TIDJANI Mehdi, NIKIEMA Sirice, SEDGA Saadia
+
 ## 1. Besoin
 Le gestionnaire d'un mini-réseau solaire règle chaque soir le niveau de charge autorisé. Le système prévoit l'irradiation de J+1 en kWh/m²/jour à partir des 30 derniers jours. L'erreur la plus coûteuse est de surestimer un jour sombre (voir la note de cadrage).
 
@@ -44,7 +46,26 @@ Règles appliquées :
 
 Les 40 essais XGBoost et les ablations sont dans `experiments.csv`.
 
-## 5. Résultats sur le test
+## 5. Résultats sur le test (19/09/2019 – 31/12/2025, 2 296 jours)
+
+| Modèle | MAE | RMSE | Gain MAE vs persistance (IC 95 %) |
+|---|---:|---:|---:|
+| Persistance | 0,811 | 1,211 | — |
+| Climatologie | 0,709 | 0,973 | 12,6 % [6,6 ; 18,0] |
+| Ridge | 0,673 | 0,925 | 17,0 % [13,0 ; 20,9] |
+| Forêt aléatoire | 0,636 | 0,905 | 21,6 % [18,5 ; 24,6] |
+| **XGBoost** | **0,636** | **0,904** | **21,6 % [18,3 ; 24,9]** |
+
+**MAE par saison pour XGBoost**, à comparer à la persistance :
+
+| Saison | XGBoost | Persistance |
+|---|---:|---:|
+| Pluvieuse | 0,955 | 1,382 |
+| Transition | 0,598 | 0,739 |
+| Sèche | 0,413 | 0,416 |
+
+En saison sèche, la persistance est presque aussi bonne. L'écart entre XGBoost et la forêt aléatoire n'est pas significatif : IC [−0,5 ; 0,7] %.
+
 Voir `outputs/metriques_test.csv`, `outputs/erreurs_test_par_saison.csv`, `outputs/ic_gains_test.csv` et `outputs/intervalle_couverture_test.csv`.
 
 ## 6. Analyse d'erreurs
@@ -69,5 +90,5 @@ Ne pas utiliser ce système :
 ## Annexes
 - **Fiche de données** : section 2 et `data/README.md`.
 - **Fiche de modèle** : `outputs/modele_metadata.json`.
-- **Répartition du travail** : à compléter par l'équipe.
+- **Répartition du travail** : TIDJANI Mehdi, NIKIEMA Sirice, SEDGA Saadia. Chaque membre maîtrise l'ensemble du projet ; rôles détaillés à préciser.
 - **Outils d'IA utilisés** : un assistant d'IA conversationnel a servi pour la mise en scripts du pipeline, le prototype et la rédaction. Code relu par l'équipe.

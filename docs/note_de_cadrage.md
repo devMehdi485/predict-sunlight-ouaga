@@ -1,5 +1,7 @@
 # Note de cadrage — Prévoir l'ensoleillement du lendemain à Ouagadougou (sujet 4)
 
+**Équipe :** TIDJANI Mehdi, NIKIEMA Sirice, SEDGA Saadia
+
 **Contexte et utilisateur.** Le gestionnaire d'un mini-réseau solaire avec batteries règle chaque soir le niveau de charge autorisé. S'il sait que demain sera voilé, il limite ce soir les usages flexibles pour préserver la batterie ; si demain est clair, il les autorise.
 
 **Problématique.** Entrée : les 30 derniers jours observés jusqu'au jour J (irradiation ALLSKY_SFC_SW_DWN, T2M, RH2M, WS2M, PRECTOTCORR). Sortie : irradiation quotidienne de J+1 en kWh/m²/jour. Tâche : régression sur série temporelle, horizon 1 jour.
@@ -23,4 +25,4 @@
 
 **Hors périmètre.** Production photovoltaïque réelle, prévision intrajournalière, prévisions météo numériques, autres sites.
 
-**Planning et répartition.** Voir la section dédiée du rapport (S1 cadrage, S2 données et découpage, S3 baselines, S4 modèles, erreurs et prototype, S5 gel et test, S6 soutenance). *Répartition des rôles : à compléter par l'équipe.*
+**Planning et répartition.** Voir la section dédiée du rapport (S1 cadrage, S2 données et découpage, S3 baselines, S4 modèles, erreurs et prototype, S5 gel et test, S6 soutenance). Équipe : TIDJANI Mehdi, NIKIEMA Sirice, SEDGA Saadia.

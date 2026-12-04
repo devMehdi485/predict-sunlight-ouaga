@@ -1,5 +1,7 @@
 # Prévision quotidienne de l'irradiation à Ouagadougou
 
+Équipe : TIDJANI Mehdi, NIKIEMA Sirice, SEDGA Saadia — IIAA752 Projet IA, sujet 4.
+
 Le projet compare persistance, climatologie du même jour, Ridge, régression ordinaire et XGBoost pour prévoir l'irradiation de J+1 à partir des données jusqu'à J. La cible s'exprime en kWh/m²/jour.
 
 ## Scénario et limites
